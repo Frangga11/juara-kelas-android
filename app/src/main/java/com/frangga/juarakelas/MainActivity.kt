@@ -4,8 +4,10 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.view.WindowInsets
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -20,10 +22,35 @@ class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.rgb(41, 33, 83)
-        window.navigationBarColor = Color.rgb(41, 33, 83)
 
-        val root = FrameLayout(this)
+        val barColor = Color.rgb(41, 33, 83)
+        window.statusBarColor = barColor
+        window.navigationBarColor = barColor
+        window.decorView.systemUiVisibility = 0
+
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(barColor)
+            // Keep page content inside the usable area between the status and navigation bars.
+            // This prevents the website header/footer from being covered on Android 15 edge-to-edge.
+            setOnApplyWindowInsetsListener { view, insets ->
+                val top: Int
+                val bottom: Int
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout)
+                    top = bars.top
+                    bottom = bars.bottom
+                } else {
+                    @Suppress("DEPRECATION")
+                    run {
+                        top = insets.systemWindowInsetTop
+                        bottom = insets.systemWindowInsetBottom
+                    }
+                }
+                view.setPadding(0, top, 0, bottom)
+                insets
+            }
+        }
+
         webView = WebView(this)
         val progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal)
         progress.max = 100
@@ -35,6 +62,7 @@ class MainActivity : Activity() {
         root.addView(webView, FrameLayout.LayoutParams(-1, -1))
         root.addView(progress)
         setContentView(root)
+        root.requestApplyInsets()
 
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
@@ -43,7 +71,7 @@ class MainActivity : Activity() {
         webView.settings.setSupportMultipleWindows(false)
         webView.settings.allowFileAccess = false
         webView.settings.allowContentAccess = false
-        webView.setBackgroundColor(Color.rgb(41, 33, 83))
+        webView.setBackgroundColor(barColor)
 
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {

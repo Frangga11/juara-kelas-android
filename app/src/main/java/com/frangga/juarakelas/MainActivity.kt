@@ -33,8 +33,8 @@ class MainActivity : Activity() {
             // Keep page content inside the usable area between the status and navigation bars.
             // This prevents the website header/footer from being covered on Android 15 edge-to-edge.
             setOnApplyWindowInsetsListener { view, insets ->
-                val top: Int
-                val bottom: Int
+                var top = 0
+                var bottom = 0
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout)
                     top = bars.top

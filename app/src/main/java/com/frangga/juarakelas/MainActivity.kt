@@ -36,7 +36,7 @@ class MainActivity : Activity() {
                 var top = 0
                 var bottom = 0
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout)
+                    val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
                     top = bars.top
                     bottom = bars.bottom
                 } else {
